@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Employee {
+  id           String   @id @default(uuid())
+  employeeCode String   @unique
+  fullName     String
+  email        String?
+  phone        String?
+  position     String?
+  department   String?
+  avatar       String?
+  isActive     Boolean  @default(true)
+  faceData     FaceData[]
+  recognitions RecognitionLog[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model FaceData {
+  id         String   @id @default(uuid())
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId String
+  embedding  Float[]
+  imageUrl   String
+  quality    Float    @default(0)
+  createdAt  DateTime @default(now())
+}
+
+model Camera {
+  id           String          @id @default(uuid())
+  name         String
+  type         CameraType
+  sourceUrl    String
+  location     String?
+  isActive     Boolean         @default(true)
+  recognitions RecognitionLog[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+}
+
+model RecognitionLog {
+  id         String    @id @default(uuid())
+  employee   Employee? @relation(fields: [employeeId], references: [id])
+  employeeId String?
+  camera     Camera    @relation(fields: [cameraId], references: [id])
+  cameraId   String
+  confidence Float
+  isKnown    Boolean
+  snapshot   String?
+  detectedAt DateTime  @default(now())
+}
+
+model SystemConfig {
+  id    String @id @default(uuid())
+  key   String @unique
+  value String
+}
+
+enum CameraType {
+  RTSP
+  BROWSER_WEBCAM
+  PHONE_CAMERA
+}
